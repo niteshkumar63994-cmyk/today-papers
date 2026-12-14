@@ -1,37 +1,36 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Today All News Papers - Sabhi Paper Ek Jagah</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}body{background:#FFF7ED;color:#222}
 header{background:linear-gradient(135deg,#D32F2F,#FF5722);color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:20}
 header h1{font-size:24px}header p{font-size:12px}
 .topbar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}.topbar span{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
 .container{max-width:1100px;margin:auto;padding:14px}
-.progress{display:flex;gap:6px;margin-bottom:14px}.progress div{flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:#fff;font-size:12px;font-weight:700;border:2px solid #eee}.progress div.active{background:#D32F2F;color:#fff}
 .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
 .card h2{font-size:18px;margin-bottom:12px}.badge{background:#D32F2F;color:#fff;padding:3px 9px;border-radius:50%;font-size:13px;margin-right:6px}
 input[type=date],.search{width:100%;padding:13px;border:2px solid #FFE0B2;border-radius:12px;font-size:16px;outline:none}.search{margin-bottom:12px}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.quick button{padding:9px 14px;border:1px solid #ddd;background:#fff;border-radius:20px;cursor:pointer;font-weight:600}.quick button.active{background:#D32F2F;color:#fff}
 .lang-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.lang-grid button{padding:14px 4px;border:2px solid #FFE0B2;background:#FFF3E0;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px}.lang-grid button.active{background:#D32F2F;color:#fff}
 .paper-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.paper-card{border:2px solid #FFF3E0;border-radius:14px;padding:16px;cursor:pointer;background:#fff}.paper-card b{font-size:17px}.paper-card small{color:#666;display:block;margin-top:5px}.paper-card .go{color:#D32F2F;font-weight:800;font-size:13px;margin-top:8px}
-.state-head{background:#1F2937;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;margin:16px 0 6px}.row{display:flex;justify-content:space-between;align-items:center;padding:13px 6px;border-bottom:1px solid #F3F4F6;gap:8px;flex-wrap:wrap}.btn{padding:10px 14px;border:none;border-radius:9px;cursor:pointer;font-weight:800;font-size:13px}.btn-red{background:#D32F2F;color:#fff}.btn-green{background:#15803D;color:#fff}.btn-grey{background:#E5E7EB}.hidden{display:none}.note{font-size:12px;color:#888;text-align:center;padding:12px;line-height:1.6}
+.state-head{background:#1F2937;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;margin:16px 0 6px}.row{display:flex;justify-content:space-between;align-items:center;padding:13px 6px;border-bottom:1px solid #F3F4F6;gap:8px;flex-wrap:wrap}.btn{padding:10px 14px;border:none;border-radius:9px;cursor:pointer;font-weight:800;font-size:13px}.btn-red{background:#D32F2F;color:#fff}.btn-grey{background:#E5E7EB}.hidden{display:none}.note{font-size:12px;color:#888;text-align:center;padding:12px;line-height:1.6}
+.howto{background:#FFF3E0;border:1px dashed #FF9800;border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:10px}
 @media(max-width:600px){.lang-grid{grid-template-columns:repeat(3,1fr)}.paper-grid{grid-template-columns:1fr}header h1{font-size:20px}}
-@media print{body *{visibility:hidden}#viewer,#viewer *{visibility:visible}#viewer{position:absolute;inset:0;display:flex !important}#viewer .no-print{display:none !important}}
 </style></head><body>
-<header><h1>📰 Today All News Papers</h1><p>Sabhi Language • Sabhi Paper • Sabhi State / District • Ek Jagah</p><div class="topbar"><span>📅 Aaj Ka Paper</span><span>🔥 100% Free</span><span>⚡ 10 Sec PDF</span><span>🇮🇳 13 Language</span></div></header>
+<header><h1>📰 Today All News Papers</h1><p>Sabhi Language • Sabhi Paper • Sabhi State / District • Ek Jagah</p><div class="topbar"><span>📅 Aaj Ka Paper</span><span>🔥 100% Free</span><span>📖 Yahi Pado</span><span>🇮🇳 13 Language</span></div></header>
 <div class="container">
-<div class="progress"><div class="active">1. DATE</div><div>2. LANGUAGE</div><div>3. PAPER</div><div>4. CITY + PDF</div></div>
 <div class="card"><h2><span class="badge">1</span> Date Select Karo</h2><input type="date" id="dateInput"><div class="quick" id="quickDates"></div><p id="dateText" style="margin-top:10px;font-size:13px;color:#666"></p></div>
 <div class="card"><h2><span class="badge">2</span> Language Select Karo</h2><div class="lang-grid" id="langGrid"></div></div>
 <div class="card" id="step3"><h2><span class="badge">3</span> <span id="langTitle">Hindi</span> Ke Sabhi Paper - <span id="paperCount"></span></h2><input class="search" id="paperSearch" placeholder="🔍 Paper search karo..."><div class="paper-grid" id="paperGrid"></div></div>
-<div class="card hidden" id="step4"><button class="btn btn-grey" id="backBtn">← Sabhi Paper Pe Wapas</button><h2 style="margin-top:12px"><span class="badge">4</span> <span id="paperTitle"></span> - All Editions</h2><p id="editionInfo" style="font-size:13px;color:#666;margin-bottom:8px"></p><input class="search" id="editionSearch" placeholder="🔍 City / District search karo..."><div id="editionList"></div><p style="font-size:12px;color:#888;margin-top:12px">Note: Paper original publisher ka hai. Generate PDF dabate hi aapke naam se PDF banega.</p></div>
-<div class="note">All newspapers belong to their respective owners. This site is only a link aggregator. PDF is generated by user's browser for personal reading.</div>
+<div class="card hidden" id="step4"><button class="btn btn-grey" id="backBtn">← Sabhi Paper Pe Wapas</button><h2 style="margin-top:12px"><span class="badge">4</span> <span id="paperTitle"></span> - All Editions</h2><p id="editionInfo" style="font-size:13px;color:#666;margin-bottom:8px"></p><input class="search" id="editionSearch" placeholder="🔍 City / District search karo..."><div id="editionList"></div>
+<div class="howto"><b>📄 Paper Ka PDF Kaise Save Kare? - Sach Wala Tarika:</b><br>1. Neeche kisi bhi paper pe <b>📖 Yahi Pado</b> dabao - Paper aapki site ke andar khulega<br>2. Paper khulne ke baad apne phone ke Browser me <b>3 Dot (⋮) -> Share -> Print</b> dabao<br>3. Print me <b>Save as PDF</b> select karo -> Save dabao<br>4. PDF aapke phone me save ho jayega. Yehi legal tarika hai, isme koi nakli PDF nahi banta.</div>
+</div>
+<div class="note">All newspapers belong to their respective owners. Ye site sirf official link dikhati hai, PDF host nahi karti. Paper ka copyright uske publisher ke paas hai.<br>100% Free • Daily Update</div>
 </div>
 
-<!-- VIEWER + GENERATE PDF -->
+<!-- VIEWER - Site Ke Andar Paper Khulega -->
 <div id="viewer" style="display:none;position:fixed;inset:0;background:#fff;z-index:999;flex-direction:column">
-<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#D32F2F;color:#fff;gap:8px;flex-wrap:wrap"><b id="viewerTitle">Paper</b><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="generatePDF()" style="padding:9px 14px;border:none;border-radius:8px;background:#fff;color:#D32F2F;font-weight:800;cursor:pointer">📄 Generate PDF - 10 Sec Me Download</button><button onclick="closeViewer()" style="padding:9px 14px;border:none;border-radius:8px;background:#111;color:#fff;font-weight:800;cursor:pointer">✕ Band</button></div></div>
-<div class="no-print" style="padding:10px;background:#FFF3E0;font-size:13px;text-align:center">👇 Neeche paper khul gaya hai. PDF chahiye to upar <b>Generate PDF</b> dabao. File ka naam <b>Paper-City-State-Date.pdf</b> hoga.</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#D32F2F;color:#fff;gap:8px;flex-wrap:wrap"><b id="viewerTitle">Paper</b><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="showHow()" style="padding:9px 14px;border:none;border-radius:8px;background:#fff;color:#D32F2F;font-weight:800;cursor:pointer">📄 PDF Kaise Banaye?</button><button onclick="closeViewer()" style="padding:9px 14px;border:none;border-radius:8px;background:#111;color:#fff;font-weight:800;cursor:pointer">✕ Band</button></div></div>
+<div style="padding:10px;background:#FFF3E0;font-size:13px;text-align:center">👇 Neeche <b id="viewerSub">Paper</b> khul gaya hai. PDF chahiye to upar <b>PDF Kaise Banaye?</b> dabao.</div>
 <iframe id="viewerFrame" style="flex:1;border:none;width:100%;height:100%" src=""></iframe>
 </div>
 
@@ -56,8 +55,7 @@ const DATA={
 {name:"Haribhoomi",code:"haribhoomi",editions:[{s:"Chhattisgarh",c:"Raipur"},{s:"Delhi",c:"Delhi"},{s:"Haryana",c:"Rohtak"}]},
 {name:"Patrika",code:"patrika",editions:[{s:"Rajasthan",c:"Jaipur"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Chhattisgarh",c:"Raipur"},{s:"Bihar",c:"Patna"}]},
 {name:"Deshbandhu",code:"deshbandhu",editions:[{s:"Chhattisgarh",c:"Raipur"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Delhi",c:"Delhi"}]},
-{name:"Lokmat Samachar",code:"lokmat-hindi",editions:[{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Mumbai"}]},
-{name:"Employment News",code:"employment",editions:[{s:"Delhi",c:"Delhi"},{s:"All India",c:"All India"}]}
+{name:"Lokmat Samachar",code:"lokmat-hindi",editions:[{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Mumbai"}]}
 ],
 "English":[
 {name:"Times of India",code:"toi",editions:[{s:"Delhi",c:"Delhi"},{s:"Bihar",c:"Patna"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Karnataka",c:"Bangalore"},{s:"West Bengal",c:"Kolkata"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Gujarat",c:"Ahmedabad"},{s:"Tamil Nadu",c:"Chennai"},{s:"Telangana",c:"Hyderabad"},{s:"Rajasthan",c:"Jaipur"}]},
@@ -166,50 +164,18 @@ function getLink(paper,city,date){
   if(paper.code==='manorama') return `https://epaper.manoramaonline.com`;
   return `https://www.google.com/search?q=${encodeURIComponent(paper.name+' '+city+' epaper '+date)}`;
 }
-let selDate=new Date().toISOString().slice(0,10), selLang="Hindi", selPaper=null, currentPaper=null, currentCity=null, currentState=null, currentLink=null;
+let selDate=new Date().toISOString().slice(0,10), selLang="Hindi", selPaper=null;
 let dateInput=document.getElementById('dateInput'); dateInput.value=selDate; dateInput.max=selDate;
 dateInput.onchange=e=>{selDate=e.target.value; updateDate(); renderPapers(); if(selPaper) renderEditions();}
 function updateDate(){let d=new Date(selDate+'T00:00:00'); document.getElementById('dateText').innerText="Selected: "+d.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 function renderQuick(){let b=document.getElementById('quickDates'); b.innerHTML=''; for(let i=0;i<7;i++){let d=new Date(); d.setDate(d.getDate()-i); let v=d.toISOString().slice(0,10); let btn=document.createElement('button'); btn.innerText=i===0?'Aaj':d.toLocaleDateString('hi-IN',{day:'numeric',month:'short',weekday:'short'}); if(v===selDate) btn.classList.add('active'); btn.onclick=()=>{selDate=v; dateInput.value=v; updateDate(); renderQuick(); renderPapers();}; b.appendChild(btn);}}
 function renderLangs(){let g=document.getElementById('langGrid'); g.innerHTML=''; Object.keys(DATA).forEach(l=>{let btn=document.createElement('button'); btn.innerText=l+" ("+DATA[l].length+")"; if(l===selLang) btn.classList.add('active'); btn.onclick=()=>{selLang=l; document.getElementById('step4').classList.add('hidden'); document.getElementById('step3').classList.remove('hidden'); renderLangs(); renderPapers();}; g.appendChild(btn);});}
 function renderPapers(){document.getElementById('langTitle').innerText=selLang; let q=document.getElementById('paperSearch').value.toLowerCase(); let grid=document.getElementById('paperGrid'); grid.innerHTML=''; let list=DATA[selLang].filter(p=>p.name.toLowerCase().includes(q)); document.getElementById('paperCount').innerText=list.length+" Paper"; list.forEach(p=>{let div=document.createElement('div'); div.className='paper-card'; div.innerHTML=`<b>📰 ${p.name}</b><small>${p.editions.length} Editions • ${[...new Set(p.editions.map(e=>e.s))].join(', ')}</small><div class="go">Sabhi State / District Dekho →</div>`; div.onclick=()=>{selPaper=p; document.getElementById('step3').classList.add('hidden'); document.getElementById('step4').classList.remove('hidden'); renderEditions(); window.scrollTo({top:0,behavior:'smooth'});}; grid.appendChild(div);});}
-function renderEditions(){document.getElementById('paperTitle').innerText=selPaper.name; document.getElementById('editionInfo').innerText=`Date: ${selDate} • Language: ${selLang} • Total: ${selPaper.editions.length} Editions`; let q=document.getElementById('editionSearch').value.toLowerCase(); let list=document.getElementById('editionList'); list.innerHTML=''; let grouped={}; selPaper.editions.filter(e=>(e.c+' '+e.s).toLowerCase().includes(q)).forEach(e=>{if(!grouped[e.s]) grouped[e.s]=[]; grouped[e.s].push(e);}); Object.keys(grouped).forEach(st=>{let h=document.createElement('div'); h.className='state-head'; h.innerText=`📍 ${st} - ${grouped[st].length} Editions`; list.appendChild(h); grouped[st].forEach(e=>{let link=getLink(selPaper,e.c,selDate); let row=document.createElement('div'); row.className='row'; row.innerHTML=`<div><b>${selPaper.name} - ${e.c}</b><br><small>${e.s} • ${selDate}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-red" onclick="openViewer('${selPaper.name}','${e.c}','${e.s}','${link}')">📖 Read</button><button class="btn btn-green" onclick="openViewer('${selPaper.name}','${e.c}','${e.s}','${link}'); setTimeout(generatePDF, 800)">📄 Generate PDF</button></div>`; list.appendChild(row);});});}
+function renderEditions(){document.getElementById('paperTitle').innerText=selPaper.name; document.getElementById('editionInfo').innerText=`Date: ${selDate} • Language: ${selLang} • Total: ${selPaper.editions.length} Editions`; let q=document.getElementById('editionSearch').value.toLowerCase(); let list=document.getElementById('editionList'); list.innerHTML=''; let grouped={}; selPaper.editions.filter(e=>(e.c+' '+e.s).toLowerCase().includes(q)).forEach(e=>{if(!grouped[e.s]) grouped[e.s]=[]; grouped[e.s].push(e);}); Object.keys(grouped).forEach(st=>{let h=document.createElement('div'); h.className='state-head'; h.innerText=`📍 ${st} - ${grouped[st].length} Editions`; list.appendChild(h); grouped[st].forEach(e=>{let link=getLink(selPaper,e.c,selDate); let row=document.createElement('div'); row.className='row'; row.innerHTML=`<div><b>${selPaper.name} - ${e.c}</b><br><small>${e.s} • ${selDate}</small></div><div><button class="btn btn-red" onclick="openViewer('${selPaper.name}','${e.c}','${e.s}','${link}')">📖 Yahi Pado</button></div>`; list.appendChild(row);});});}
 document.getElementById('paperSearch').addEventListener('input',renderPapers); document.getElementById('editionSearch').addEventListener('input',renderEditions); document.getElementById('backBtn').onclick=()=>{document.getElementById('step4').classList.add('hidden'); document.getElementById('step3').classList.remove('hidden');};
-function openViewer(paperName,city,state,link){ currentPaper=paperName; currentCity=city; currentState=state; currentLink=link; document.getElementById('viewer').style.display='flex'; document.getElementById('viewerTitle').innerText=paperName+' - '+city+' - '+state; document.getElementById('viewerFrame').src=link; document.body.style.overflow='hidden';}
+function openViewer(paperName,city,state,link){ document.getElementById('viewer').style.display='flex'; document.getElementById('viewerTitle').innerText=paperName+' - '+city+' - '+state; document.getElementById('viewerSub').innerText=paperName+' - '+city; document.getElementById('viewerFrame').src=link; document.body.style.overflow='hidden';}
 function closeViewer(){ document.getElementById('viewer').style.display='none'; document.getElementById('viewerFrame').src=''; document.body.style.overflow='';}
-function clean(s){ return s.replace(/[^a-zA-Z0-9]/g,'-').replace(/-+/g,'-'); }
-// *** GENERATE PDF - 10 SECOND ME DOWNLOAD ***
-function generatePDF(){
-  if(!currentPaper){ alert('Pehle koi paper kholo'); return; }
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-  let fileName = `${clean(currentPaper)}-${clean(currentCity)}-${clean(currentState)}-${selDate}.pdf`;
-  // Page 1 - Cover
-  doc.setFillColor(211,47,47); doc.rect(0,0,210,55,'F');
-  doc.setTextColor(255,255,255); doc.setFontSize(22); doc.text('Today All News Papers', 15, 25);
-  doc.setFontSize(11); doc.text('Sabhi Paper - Sabhi City - Ek Jagah', 15, 38);
-  doc.setTextColor(0,0,0); doc.setFontSize(16); doc.text(currentPaper, 15, 75);
-  doc.setFontSize(12); doc.text(`Language: ${selLang}`, 15, 90);
-  doc.text(`State: ${currentState}`, 15, 102);
-  doc.text(`City / District: ${currentCity}`, 15, 114);
-  doc.text(`Date: ${selDate}`, 15, 126);
-  doc.text(`Generated: ${new Date().toLocaleString('hi-IN')}`, 15, 138);
-  doc.setFontSize(11); doc.text('Full Paper Read Karne Ke Liye Link:', 15, 158);
-  doc.setTextColor(0,0,255); doc.text(currentLink, 15, 170, {maxWidth:180});
-  doc.setTextColor(100,100,100); doc.setFontSize(9); doc.text('Note: Ye PDF aapki site se personal reading ke liye banaya gaya hai.', 15, 195);
-  doc.text('Paper ka original copyright uske publisher ke paas hai.', 15, 205);
-  // Page 2 - How to get full paper
-  doc.addPage();
-  doc.setTextColor(0,0,0); doc.setFontSize(16); doc.text('Full Paper Kaise Padhe / PDF Banaye?', 15, 25);
-  doc.setFontSize(12); doc.text('1. Upar wale link ko browser me kholo', 15, 45);
-  doc.text('2. Paper khulne ke baad Share > Print dabao', 15, 60);
-  doc.text('3. Print me Save as PDF select karo', 15, 75);
-  doc.text('4. Full paper PDF me save ho jayega', 15, 90);
-  doc.text('Is cover PDF ka naam hi aapke paper ka naam hai.', 15, 115);
-  doc.save(fileName);
-  // Full paper ke liye print option bhi kholo
-  setTimeout(()=>{ if(confirm('Cover PDF download ho gaya!\\n\\nAb Full Paper ka bhi PDF chahiye? OK dabao to Print khulega, waha Save as PDF karo.')){ window.print(); } }, 600);
-}
+function showHow(){ alert("PDF Kaise Banaye? - Sach Wala Tarika\n\n1. Paper khula hua hai, usko pehle poora load hone do\n2. Apne phone ke Browser me upar 3 Dot (⋮) dabao\n3. Share -> Print dabao\n4. Print me 'Save as PDF' select karo\n5. Save dabao - PDF phone me save ho jayega\n\nNote: Ye PDF aapke phone ka browser banayega, isliye 100% asli paper ka PDF banega.");}
 updateDate(); renderQuick(); renderLangs(); renderPapers();
 </script>
 </body></html>
