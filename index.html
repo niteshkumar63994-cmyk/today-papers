@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Today All News Papers - Sabhi Language, Sabhi Paper, Sabhi City</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background:#FFF7ED;color:#222}
+header{background:linear-gradient(135deg,#D32F2F,#FF5722);color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:20}
+header h1{font-size:24px}header p{font-size:12px;opacity:.95}
+.topbar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}.topbar span{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.container{max-width:1100px;margin:auto;padding:14px}
+.progress{display:flex;gap:6px;margin-bottom:14px}.progress div{flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:#fff;font-size:12px;font-weight:700;border:2px solid #eee}.progress div.active{background:#D32F2F;color:#fff;border-color:#D32F2F}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.card h2{font-size:18px;margin-bottom:12px}.badge{background:#D32F2F;color:#fff;padding:3px 9px;border-radius:50%;font-size:13px;margin-right:6px}
+input[type=date],.search{width:100%;padding:13px;border:2px solid #FFE0B2;border-radius:12px;font-size:16px;outline:none}.search{margin-bottom:12px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.quick button{padding:9px 14px;border:1px solid #ddd;background:#fff;border-radius:20px;cursor:pointer;font-weight:600}.quick button.active{background:#D32F2F;color:#fff}
+.lang-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.lang-grid button{padding:14px 4px;border:2px solid #FFE0B2;background:#FFF3E0;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px}.lang-grid button.active{background:#D32F2F;color:#fff;border-color:#D32F2F}
+.paper-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.paper-card{border:2px solid #FFF3E0;border-radius:14px;padding:16px;cursor:pointer;background:#fff}.paper-card:hover{border-color:#D32F2F;box-shadow:0 6px 16px rgba(211,47,47,.15)}.paper-card b{font-size:17px}.paper-card small{color:#666;display:block;margin-top:5px}.paper-card .go{color:#D32F2F;font-weight:800;font-size:13px;margin-top:8px}
+.state-head{background:#1F2937;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;margin:16px 0 6px}.row{display:flex;justify-content:space-between;align-items:center;padding:13px 6px;border-bottom:1px solid #F3F4F6;gap:8px;flex-wrap:wrap}.btn{padding:10px 16px;border:none;border-radius:9px;cursor:pointer;font-weight:800;font-size:13px}.btn-red{background:#D32F2F;color:#fff}.btn-grey{background:#E5E7EB}.hidden{display:none}.note{font-size:12px;color:#888;text-align:center;padding:12px;line-height:1.6}
+@media(max-width:600px){.lang-grid{grid-template-columns:repeat(3,1fr)}.paper-grid{grid-template-columns:1fr}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><h1>📰 Today All News Papers</h1><p>Sabhi Language • Sabhi Paper • Sabhi State / District • Ek Jagah</p><div class="topbar"><span>📅 Aaj Ka Paper</span><span>🔥 100% Free</span><span>⚡ No Login</span><span>🇮🇳 13 Language</span></div></header>
+<div class="container">
+<div class="progress"><div id="p1" class="active">1. DATE</div><div id="p2">2. LANGUAGE</div><div id="p3">3. PAPER</div><div id="p4">4. CITY</div></div>
+<div class="card"><h2><span class="badge">1</span> Date Select Karo</h2><input type="date" id="dateInput"><div class="quick" id="quickDates"></div><p id="dateText" style="margin-top:10px;font-size:13px;color:#666"></p></div>
+<div class="card"><h2><span class="badge">2</span> Language Select Karo</h2><div class="lang-grid" id="langGrid"></div></div>
+<div class="card" id="step3"><h2><span class="badge">3</span> <span id="langTitle">Hindi</span> Ke Sabhi Paper - <span id="paperCount"></span></h2><input class="search" id="paperSearch" placeholder="🔍 Paper search karo..."><div class="paper-grid" id="paperGrid"></div></div>
+<div class="card hidden" id="step4"><button class="btn btn-grey" id="backBtn">← Sabhi Paper Pe Wapas</button><h2 style="margin-top:12px"><span class="badge">4</span> <span id="paperTitle"></span> - All Editions</h2><p id="editionInfo" style="font-size:13px;color:#666;margin-bottom:8px"></p><input class="search" id="editionSearch" placeholder="🔍 City / District search karo... Patna, Gaya, Ranchi, Kolkata"><div id="editionList"></div><p style="font-size:12px;color:#888;margin-top:12px">Note: Button dabate hi aap Official ePaper site pe jayenge. Paper unhi ka hai, hum sirf rasta dikhate hai.</p></div>
+<div class="note">All newspapers belong to their respective owners. This site is only a link aggregator for educational purpose.<br>For any issue, paper owner can contact us for link removal. • 100% Free • Daily Auto Update</div>
+</div>
+<script>
+const DATA={
+"Hindi":[
+{name:"Dainik Jagran",code:"jagran",editions:[{s:"Bihar",c:"Patna"},{s:"Bihar",c:"Gaya"},{s:"Bihar",c:"Bhagalpur"},{s:"Bihar",c:"Muzaffarpur"},{s:"Bihar",c:"Darbhanga"},{s:"Bihar",c:"Siwan"},{s:"Bihar",c:"Purnia"},{s:"Bihar",c:"Sasaram"},{s:"Bihar",c:"Begusarai"},{s:"Bihar",c:"Chhapra"},{s:"Bihar",c:"Motihari"},{s:"Bihar",c:"Hajipur"},{s:"Jharkhand",c:"Ranchi"},{s:"Jharkhand",c:"Dhanbad"},{s:"Jharkhand",c:"Bokaro"},{s:"Jharkhand",c:"Jamshedpur"},{s:"Jharkhand",c:"Hazaribagh"},{s:"Jharkhand",c:"Deoghar"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"},{s:"Uttar Pradesh",c:"Varanasi"},{s:"Uttar Pradesh",c:"Gorakhpur"},{s:"Uttar Pradesh",c:"Prayagraj"},{s:"Uttar Pradesh",c:"Agra"},{s:"Uttar Pradesh",c:"Meerut"},{s:"Uttar Pradesh",c:"Bareilly"},{s:"Uttar Pradesh",c:"Moradabad"},{s:"Uttar Pradesh",c:"Aligarh"},{s:"Delhi",c:"Delhi"},{s:"Rajasthan",c:"Jaipur"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Uttarakhand",c:"Dehradun"}]},
+{name:"Hindustan",code:"hindustan",editions:[{s:"Bihar",c:"Patna"},{s:"Bihar",c:"Gaya"},{s:"Bihar",c:"Bhagalpur"},{s:"Bihar",c:"Muzaffarpur"},{s:"Bihar",c:"Darbhanga"},{s:"Bihar",c:"Hajipur"},{s:"Bihar",c:"Munger"},{s:"Bihar",c:"Purnia"},{s:"Bihar",c:"Motihari"},{s:"Bihar",c:"Chhapra"},{s:"Bihar",c:"Begusarai"},{s:"Bihar",c:"Sasaram"},{s:"Jharkhand",c:"Ranchi"},{s:"Jharkhand",c:"Dhanbad"},{s:"Jharkhand",c:"Jamshedpur"},{s:"Jharkhand",c:"Bokaro"},{s:"Jharkhand",c:"Hazaribagh"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Agra"},{s:"Uttar Pradesh",c:"Meerut"},{s:"Uttar Pradesh",c:"Varanasi"},{s:"Uttar Pradesh",c:"Kanpur"},{s:"Uttar Pradesh",c:"Gorakhpur"},{s:"Delhi",c:"Delhi"},{s:"Uttarakhand",c:"Dehradun"}]},
+{name:"Prabhat Khabar",code:"prabhat",editions:[{s:"Bihar",c:"Patna"},{s:"Bihar",c:"Gaya"},{s:"Bihar",c:"Bhagalpur"},{s:"Bihar",c:"Muzaffarpur"},{s:"Bihar",c:"Darbhanga"},{s:"Bihar",c:"Begusarai"},{s:"Bihar",c:"Purnia"},{s:"Jharkhand",c:"Ranchi"},{s:"Jharkhand",c:"Dhanbad"},{s:"Jharkhand",c:"Jamshedpur"},{s:"Jharkhand",c:"Bokaro"},{s:"Jharkhand",c:"Hazaribagh"},{s:"Jharkhand",c:"Deoghar"},{s:"West Bengal",c:"Kolkata"}]},
+{name:"Aaj",code:"aaj",editions:[{s:"Bihar",c:"Patna"},{s:"Bihar",c:"Gaya"},{s:"Uttar Pradesh",c:"Varanasi"},{s:"Uttar Pradesh",c:"Gorakhpur"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"}]},
+{name:"Dainik Savera",code:"savera",editions:[{s:"Bihar",c:"Patna"},{s:"Punjab",c:"Jalandhar"},{s:"Haryana",c:"Hisar"}]},
+{name:"Sanmarg",code:"sanmarg",editions:[{s:"Bihar",c:"Patna"},{s:"West Bengal",c:"Kolkata"},{s:"Jharkhand",c:"Ranchi"}]},
+{name:"Amar Ujala",code:"amarujala",editions:[{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"},{s:"Uttar Pradesh",c:"Varanasi"},{s:"Uttar Pradesh",c:"Agra"},{s:"Uttar Pradesh",c:"Meerut"},{s:"Uttar Pradesh",c:"Bareilly"},{s:"Uttar Pradesh",c:"Gorakhpur"},{s:"Uttar Pradesh",c:"Moradabad"},{s:"Uttar Pradesh",c:"Aligarh"},{s:"Uttar Pradesh",c:"Prayagraj"},{s:"Delhi",c:"Delhi"},{s:"Uttarakhand",c:"Dehradun"},{s:"Uttarakhand",c:"Haridwar"},{s:"Himachal Pradesh",c:"Shimla"},{s:"Punjab",c:"Jalandhar"},{s:"Haryana",c:"Chandigarh"}]},
+{name:"Navbharat Times",code:"nbt",editions:[{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"}]},
+{name:"Jansatta",code:"jansatta",editions:[{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Punjab",c:"Chandigarh"}]},
+{name:"Dainik Bhaskar",code:"bhaskar",editions:[{s:"Madhya Pradesh",c:"Bhopal"},{s:"Madhya Pradesh",c:"Indore"},{s:"Madhya Pradesh",c:"Gwalior"},{s:"Madhya Pradesh",c:"Jabalpur"},{s:"Madhya Pradesh",c:"Ujjain"},{s:"Rajasthan",c:"Jaipur"},{s:"Rajasthan",c:"Jodhpur"},{s:"Rajasthan",c:"Udaipur"},{s:"Rajasthan",c:"Kota"},{s:"Rajasthan",c:"Ajmer"},{s:"Rajasthan",c:"Bikaner"},{s:"Bihar",c:"Patna"},{s:"Jharkhand",c:"Ranchi"},{s:"Chhattisgarh",c:"Raipur"},{s:"Gujarat",c:"Ahmedabad"},{s:"Haryana",c:"Hisar"}]},
+{name:"Nai Duniya",code:"naiduniya",editions:[{s:"Madhya Pradesh",c:"Bhopal"},{s:"Madhya Pradesh",c:"Indore"},{s:"Madhya Pradesh",c:"Gwalior"},{s:"Madhya Pradesh",c:"Jabalpur"},{s:"Chhattisgarh",c:"Raipur"},{s:"Chhattisgarh",c:"Bilaspur"}]},
+{name:"Patrika",code:"patrika",editions:[{s:"Rajasthan",c:"Jaipur"},{s:"Rajasthan",c:"Jodhpur"},{s:"Rajasthan",c:"Udaipur"},{s:"Rajasthan",c:"Kota"},{s:"Rajasthan",c:"Ajmer"},{s:"Rajasthan",c:"Bikaner"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Madhya Pradesh",c:"Indore"},{s:"Chhattisgarh",c:"Raipur"},{s:"Bihar",c:"Patna"}]},
+{name:"Rajasthan Patrika",code:"rajpatrika",editions:[{s:"Rajasthan",c:"Jaipur"},{s:"Rajasthan",c:"Jodhpur"},{s:"Rajasthan",c:"Udaipur"},{s:"Rajasthan",c:"Kota"},{s:"Rajasthan",c:"Ajmer"},{s:"Rajasthan",c:"Bikaner"},{s:"Rajasthan",c:"Alwar"}]},
+{name:"Haribhoomi",code:"haribhoomi",editions:[{s:"Chhattisgarh",c:"Raipur"},{s:"Chhattisgarh",c:"Bilaspur"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Delhi",c:"Delhi"},{s:"Haryana",c:"Rohtak"}]},
+{name:"Punjab Kesari",code:"punjabkesari",editions:[{s:"Punjab",c:"Jalandhar"},{s:"Punjab",c:"Ludhiana"},{s:"Punjab",c:"Amritsar"},{s:"Punjab",c:"Patiala"},{s:"Punjab",c:"Bathinda"},{s:"Haryana",c:"Hisar"},{s:"Haryana",c:"Ambala"},{s:"Delhi",c:"Delhi"},{s:"Himachal Pradesh",c:"Shimla"},{s:"Rajasthan",c:"Jaipur"}]},
+{name:"Dainik Tribune",code:"tribune-hindi",editions:[{s:"Haryana",c:"Chandigarh"},{s:"Delhi",c:"Delhi"},{s:"Punjab",c:"Jalandhar"}]},
+{name:"Rashtriya Sahara",code:"sahara",editions:[{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Gorakhpur"},{s:"Uttar Pradesh",c:"Varanasi"},{s:"Delhi",c:"Delhi"},{s:"Bihar",c:"Patna"},{s:"Uttarakhand",c:"Dehradun"}]},
+{name:"Navodaya Times",code:"navodaya",editions:[{s:"Delhi",c:"Delhi"},{s:"Punjab",c:"Jalandhar"}]},
+{name:"Vir Arjun",code:"virarjun",editions:[{s:"Delhi",c:"Delhi"},{s:"Haryana",c:"Rohtak"}]},
+{name:"Deshbandhu",code:"deshbandhu",editions:[{s:"Chhattisgarh",c:"Raipur"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Delhi",c:"Delhi"}]},
+{name:"Swatantra Bharat",code:"swatantra",editions:[{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"}]},
+{name:"I Next",code:"inext",editions:[{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"},{s:"Uttar Pradesh",c:"Varanasi"},{s:"Bihar",c:"Patna"}]},
+{name:"Lokmat Samachar",code:"lokmat-hindi",editions:[{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Aurangabad"},{s:"Madhya Pradesh",c:"Bhopal"}]},
+{name:"Nava Bharat",code:"navabharat",editions:[{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Mumbai"},{s:"Chhattisgarh",c:"Raipur"},{s:"Madhya Pradesh",c:"Bhopal"}]},
+{name:"Dainik Navajyoti",code:"navajyoti",editions:[{s:"Rajasthan",c:"Jaipur"},{s:"Rajasthan",c:"Jodhpur"},{s:"Rajasthan",c:"Ajmer"}]},
+{name:"Uttam Hindu",code:"uttamhindu",editions:[{s:"Punjab",c:"Jalandhar"},{s:"Haryana",c:"Hisar"},{s:"Delhi",c:"Delhi"}]},
+{name:"Hari Bhoomi Haryana",code:"haribhoomi-haryana",editions:[{s:"Haryana",c:"Rohtak"},{s:"Haryana",c:"Hisar"},{s:"Delhi",c:"Delhi"}]},
+{name:"Dainik Jagran - I Next",code:"jagran-inext",editions:[{s:"Uttar Pradesh",c:"Lucknow"},{s:"Bihar",c:"Patna"}]},
+{name:"Khabar Mantra",code:"khabarmantra",editions:[{s:"Bihar",c:"Patna"},{s:"Jharkhand",c:"Ranchi"}]}
+],
+"English":[
+{name:"Times of India",code:"toi",editions:[{s:"Delhi",c:"Delhi"},{s:"Bihar",c:"Patna"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Karnataka",c:"Bangalore"},{s:"West Bengal",c:"Kolkata"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Uttar Pradesh",c:"Kanpur"},{s:"Gujarat",c:"Ahmedabad"},{s:"Tamil Nadu",c:"Chennai"},{s:"Telangana",c:"Hyderabad"},{s:"Rajasthan",c:"Jaipur"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Kerala",c:"Kochi"}]},
+{name:"Hindustan Times",code:"ht",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Punjab",c:"Chandigarh"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Bihar",c:"Patna"},{s:"West Bengal",c:"Kolkata"},{s:"Jharkhand",c:"Ranchi"}]},
+{name:"The Hindu",code:"hindu",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Tamil Nadu",c:"Coimbatore"},{s:"Tamil Nadu",c:"Madurai"},{s:"Tamil Nadu",c:"Trichy"},{s:"Karnataka",c:"Bangalore"},{s:"Delhi",c:"Delhi"},{s:"Telangana",c:"Hyderabad"},{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Andhra Pradesh",c:"Visakhapatnam"},{s:"Kerala",c:"Kochi"},{s:"Kerala",c:"Thiruvananthapuram"},{s:"West Bengal",c:"Kolkata"},{s:"Maharashtra",c:"Mumbai"},{s:"Odisha",c:"Bhubaneswar"}]},
+{name:"Indian Express",code:"express",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Gujarat",c:"Ahmedabad"},{s:"Karnataka",c:"Bangalore"},{s:"Tamil Nadu",c:"Chennai"},{s:"West Bengal",c:"Kolkata"},{s:"Punjab",c:"Chandigarh"},{s:"Uttar Pradesh",c:"Lucknow"}]},
+{name:"Deccan Herald",code:"deccanherald",editions:[{s:"Karnataka",c:"Bangalore"},{s:"Karnataka",c:"Mysore"},{s:"Karnataka",c:"Hubli"},{s:"Karnataka",c:"Mangalore"},{s:"Karnataka",c:"Belgaum"}]},
+{name:"The Telegraph",code:"telegraph",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Siliguri"},{s:"Bihar",c:"Patna"},{s:"Jharkhand",c:"Ranchi"},{s:"Odisha",c:"Bhubaneswar"}]},
+{name:"The Tribune",code:"tribune",editions:[{s:"Punjab",c:"Chandigarh"},{s:"Punjab",c:"Amritsar"},{s:"Punjab",c:"Ludhiana"},{s:"Punjab",c:"Jalandhar"},{s:"Delhi",c:"Delhi"},{s:"Haryana",c:"Ambala"},{s:"Himachal Pradesh",c:"Shimla"}]},
+{name:"The Statesman",code:"statesman",editions:[{s:"West Bengal",c:"Kolkata"},{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"West Bengal",c:"Siliguri"}]},
+{name:"Deccan Chronicle",code:"deccanchronicle",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Andhra Pradesh",c:"Visakhapatnam"},{s:"Tamil Nadu",c:"Chennai"},{s:"Karnataka",c:"Bangalore"}]},
+{name:"Asian Age",code:"asianage",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Telangana",c:"Hyderabad"},{s:"West Bengal",c:"Kolkata"}]},
+{name:"Economic Times",code:"et",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Karnataka",c:"Bangalore"},{s:"Gujarat",c:"Ahmedabad"},{s:"West Bengal",c:"Kolkata"},{s:"Tamil Nadu",c:"Chennai"},{s:"Telangana",c:"Hyderabad"}]},
+{name:"Business Standard",code:"bs",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Karnataka",c:"Bangalore"},{s:"West Bengal",c:"Kolkata"}]},
+{name:"Financial Express",code:"fe",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Gujarat",c:"Ahmedabad"}]},
+{name:"Mint",code:"mint",editions:[{s:"Delhi",c:"Delhi"},{s:"Maharashtra",c:"Mumbai"},{s:"Karnataka",c:"Bangalore"}]},
+{name:"DNA",code:"dna",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Gujarat",c:"Ahmedabad"},{s:"Rajasthan",c:"Jaipur"}]},
+{name:"Free Press Journal",code:"fpj",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Madhya Pradesh",c:"Indore"},{s:"Madhya Pradesh",c:"Bhopal"}]},
+{name:"Mid-Day",code:"midday",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"}]},
+{name:"Pioneer",code:"pioneer",editions:[{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Madhya Pradesh",c:"Bhopal"},{s:"Jharkhand",c:"Ranchi"},{s:"Chhattisgarh",c:"Raipur"}]},
+{name:"New Indian Express",code:"nie",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Karnataka",c:"Bangalore"},{s:"Kerala",c:"Kochi"},{s:"Telangana",c:"Hyderabad"},{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Odisha",c:"Bhubaneswar"},{s:"Karnataka",c:"Mangalore"}]},
+{name:"Times of India - Patna",code:"toi-patna",editions:[{s:"Bihar",c:"Patna"},{s:"Bihar",c:"Gaya"}]},
+{name:"Hindustan Times - Patna",code:"ht-patna",editions:[{s:"Bihar",c:"Patna"}]},
+{name:"The Times of India - Ranchi",code:"toi-ranchi",editions:[{s:"Jharkhand",c:"Ranchi"},{s:"Jharkhand",c:"Jamshedpur"}]}
+],
+"Bengali":[
+{name:"Anandabazar Patrika",code:"abp",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Siliguri"},{s:"West Bengal",c:"Durgapur"},{s:"West Bengal",c:"Howrah"},{s:"West Bengal",c:"Burdwan"},{s:"West Bengal",c:"Midnapore"},{s:"West Bengal",c:"Malda"},{s:"West Bengal",c:"Jalpaiguri"}]},
+{name:"Bartaman",code:"bartaman",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Howrah"},{s:"West Bengal",c:"Siliguri"},{s:"West Bengal",c:"Durgapur"},{s:"West Bengal",c:"Burdwan"}]},
+{name:"Sangbad Pratidin",code:"pratidin",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Siliguri"},{s:"West Bengal",c:"Durgapur"}]},
+{name:"Ei Samay",code:"eisamay",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Howrah"}]},
+{name:"Uttarbanga Sambad",code:"uttarbanga",editions:[{s:"West Bengal",c:"Siliguri"},{s:"West Bengal",c:"Jalpaiguri"},{s:"West Bengal",c:"Cooch Behar"}]},
+{name:"Aajkaal",code:"aajkaal",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Siliguri"}]},
+{name:"Ganashakti",code:"ganashakti",editions:[{s:"West Bengal",c:"Kolkata"}]},
+{name:"Dainik Statesman",code:"dainikstatesman",editions:[{s:"West Bengal",c:"Kolkata"},{s:"West Bengal",c:"Siliguri"}]}
+],
+"Marathi":[
+{name:"Lokmat",code:"lokmat",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Nashik"},{s:"Maharashtra",c:"Aurangabad"},{s:"Maharashtra",c:"Kolhapur"},{s:"Maharashtra",c:"Solapur"},{s:"Maharashtra",c:"Amravati"}]},
+{name:"Sakal",code:"sakal",editions:[{s:"Maharashtra",c:"Pune"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Nashik"},{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Kolhapur"},{s:"Maharashtra",c:"Aurangabad"},{s:"Maharashtra",c:"Solapur"}]},
+{name:"Maharashtra Times",code:"mtimes",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Nashik"}]},
+{name:"Loksatta",code:"loksatta",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Nashik"},{s:"Maharashtra",c:"Aurangabad"}]},
+{name:"Pudhari",code:"pudhari",editions:[{s:"Maharashtra",c:"Kolhapur"},{s:"Maharashtra",c:"Pune"},{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Sangli"},{s:"Maharashtra",c:"Satara"}]},
+{name:"Samana",code:"samana",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"},{s:"Maharashtra",c:"Nagpur"}]},
+{name:"Deshonnati",code:"deshonnati",editions:[{s:"Maharashtra",c:"Akola"},{s:"Maharashtra",c:"Nagpur"},{s:"Maharashtra",c:"Amravati"}]},
+{name:"Navakal",code:"navakal",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Maharashtra",c:"Pune"}]}
+],
+"Tamil":[
+{name:"Daily Thanthi",code:"thanthi",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Tamil Nadu",c:"Madurai"},{s:"Tamil Nadu",c:"Coimbatore"},{s:"Tamil Nadu",c:"Trichy"},{s:"Tamil Nadu",c:"Salem"},{s:"Tamil Nadu",c:"Tirunelveli"},{s:"Tamil Nadu",c:"Vellore"},{s:"Tamil Nadu",c:"Erode"}]},
+{name:"Dinamalar",code:"dinamalar",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Tamil Nadu",c:"Salem"},{s:"Tamil Nadu",c:"Madurai"},{s:"Tamil Nadu",c:"Coimbatore"},{s:"Tamil Nadu",c:"Trichy"}]},
+{name:"Dinakaran",code:"dinakaran",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Tamil Nadu",c:"Madurai"},{s:"Tamil Nadu",c:"Coimbatore"},{s:"Tamil Nadu",c:"Trichy"},{s:"Tamil Nadu",c:"Salem"}]},
+{name:"The Hindu Tamil",code:"hindu-tamil",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Tamil Nadu",c:"Madurai"},{s:"Tamil Nadu",c:"Coimbatore"}]},
+{name:"Maalai Malar",code:"maalaimalar",editions:[{s:"Tamil Nadu",c:"Chennai"},{s:"Tamil Nadu",c:"Madurai"}]},
+{name:"Tamil Murasu",code:"tamilmurasu",editions:[{s:"Tamil Nadu",c:"Chennai"}]}
+],
+"Telugu":[
+{name:"Eenadu",code:"eenadu",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Telangana",c:"Warangal"},{s:"Telangana",c:"Karimnagar"},{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Andhra Pradesh",c:"Visakhapatnam"},{s:"Andhra Pradesh",c:"Guntur"},{s:"Andhra Pradesh",c:"Nellore"},{s:"Andhra Pradesh",c:"Kurnool"},{s:"Andhra Pradesh",c:"Tirupati"}]},
+{name:"Sakshi",code:"sakshi",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Telangana",c:"Warangal"},{s:"Andhra Pradesh",c:"Visakhapatnam"},{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Andhra Pradesh",c:"Guntur"},{s:"Andhra Pradesh",c:"Nellore"}]},
+{name:"Andhra Jyothy",code:"jyothy",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Andhra Pradesh",c:"Visakhapatnam"},{s:"Andhra Pradesh",c:"Guntur"}]},
+{name:"Namasthe Telangana",code:"namasthe",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Telangana",c:"Warangal"},{s:"Telangana",c:"Karimnagar"}]},
+{name:"Vaartha",code:"vaartha",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Andhra Pradesh",c:"Vijayawada"}]},
+{name:"Praja Sakti",code:"prajasakti",editions:[{s:"Andhra Pradesh",c:"Vijayawada"},{s:"Telangana",c:"Hyderabad"}]}
+],
+"Gujarati":[
+{name:"Divya Bhaskar",code:"divya",editions:[{s:"Gujarat",c:"Ahmedabad"},{s:"Gujarat",c:"Surat"},{s:"Gujarat",c:"Rajkot"},{s:"Gujarat",c:"Vadodara"},{s:"Gujarat",c:"Bhavnagar"},{s:"Gujarat",c:"Jamnagar"}]},
+{name:"Sandesh",code:"sandesh",editions:[{s:"Gujarat",c:"Ahmedabad"},{s:"Gujarat",c:"Vadodara"},{s:"Gujarat",c:"Surat"},{s:"Gujarat",c:"Rajkot"}]},
+{name:"Gujarat Samachar",code:"gujaratsamachar",editions:[{s:"Gujarat",c:"Ahmedabad"},{s:"Gujarat",c:"Surat"},{s:"Gujarat",c:"Vadodara"},{s:"Gujarat",c:"Rajkot"}]},
+{name:"Navgujarat Samay",code:"navgujarat",editions:[{s:"Gujarat",c:"Ahmedabad"},{s:"Gujarat",c:"Surat"}]},
+{name:"Phulchhab",code:"phulchhab",editions:[{s:"Gujarat",c:"Rajkot"},{s:"Gujarat",c:"Ahmedabad"}]},
+{name:"Bombay Samachar",code:"bombaysamachar",editions:[{s:"Gujarat",c:"Ahmedabad"},{s:"Maharashtra",c:"Mumbai"}]}
+],
+"Punjabi":[
+{name:"Ajit",code:"ajit",editions:[{s:"Punjab",c:"Jalandhar"},{s:"Punjab",c:"Ludhiana"},{s:"Punjab",c:"Amritsar"},{s:"Punjab",c:"Patiala"},{s:"Punjab",c:"Bathinda"}]},
+{name:"Jag Bani",code:"jagbani",editions:[{s:"Punjab",c:"Jalandhar"},{s:"Punjab",c:"Ludhiana"},{s:"Punjab",c:"Amritsar"},{s:"Haryana",c:"Ambala"}]},
+{name:"Punjabi Tribune",code:"punjabitribune",editions:[{s:"Punjab",c:"Chandigarh"},{s:"Punjab",c:"Jalandhar"},{s:"Punjab",c:"Amritsar"}]},
+{name:"Rozana Spokesman",code:"spokesman",editions:[{s:"Punjab",c:"Chandigarh"},{s:"Punjab",c:"Amritsar"},{s:"Punjab",c:"Jalandhar"}]},
+{name:"Nawan Zamana",code:"nawanzamana",editions:[{s:"Punjab",c:"Jalandhar"},{s:"Punjab",c:"Ludhiana"}]},
+{name:"Pehredar",code:"pehredar",editions:[{s:"Punjab",c:"Jalandhar"},{s:"Punjab",c:"Patiala"}]}
+],
+"Malayalam":[
+{name:"Malayala Manorama",code:"manorama",editions:[{s:"Kerala",c:"Kochi"},{s:"Kerala",c:"Thiruvananthapuram"},{s:"Kerala",c:"Kozhikode"},{s:"Kerala",c:"Thrissur"},{s:"Kerala",c:"Kottayam"},{s:"Kerala",c:"Kannur"},{s:"Kerala",c:"Malappuram"}]},
+{name:"Mathrubhumi",code:"mathrubhumi",editions:[{s:"Kerala",c:"Kozhikode"},{s:"Kerala",c:"Kochi"},{s:"Kerala",c:"Thiruvananthapuram"},{s:"Kerala",c:"Thrissur"},{s:"Kerala",c:"Kannur"}]},
+{name:"Deshabhimani",code:"deshabhimani",editions:[{s:"Kerala",c:"Thiruvananthapuram"},{s:"Kerala",c:"Kochi"},{s:"Kerala",c:"Kozhikode"}]},
+{name:"Madhyamam",code:"madhyamam",editions:[{s:"Kerala",c:"Kozhikode"},{s:"Kerala",c:"Kochi"},{s:"Kerala",c:"Thiruvananthapuram"}]},
+{name:"Kerala Kaumudi",code:"kaumudi",editions:[{s:"Kerala",c:"Thiruvananthapuram"},{s:"Kerala",c:"Kochi"},{s:"Kerala",c:"Kozhikode"}]},
+{name:"Suprabhaatham",code:"suprabhaatham",editions:[{s:"Kerala",c:"Kozhikode"},{s:"Kerala",c:"Kochi"}]}
+],
+"Kannada":[
+{name:"Vijaya Karnataka",code:"vijayakarnataka",editions:[{s:"Karnataka",c:"Bangalore"},{s:"Karnataka",c:"Mysore"},{s:"Karnataka",c:"Hubli"},{s:"Karnataka",c:"Mangalore"},{s:"Karnataka",c:"Belgaum"},{s:"Karnataka",c:"Davangere"}]},
+{name:"Prajavani",code:"prajavani",editions:[{s:"Karnataka",c:"Bangalore"},{s:"Karnataka",c:"Mysore"},{s:"Karnataka",c:"Hubli"},{s:"Karnataka",c:"Mangalore"}]},
+{name:"Kannada Prabha",code:"kannadaprabha",editions:[{s:"Karnataka",c:"Bangalore"},{s:"Karnataka",c:"Mysore"},{s:"Karnataka",c:"Hubli"}]},
+{name:"Udayavani",code:"udayavani",editions:[{s:"Karnataka",c:"Mangalore"},{s:"Karnataka",c:"Bangalore"},{s:"Karnataka",c:"Manipal"}]},
+{name:"Samyukta Karnataka",code:"samyukta",editions:[{s:"Karnataka",c:"Hubli"},{s:"Karnataka",c:"Bangalore"}]},
+{name:"Vijaya Vani",code:"vijayavani",editions:[{s:"Karnataka",c:"Bangalore"},{s:"Karnataka",c:"Hubli"},{s:"Karnataka",c:"Mysore"}]}
+],
+"Odia":[
+{name:"Sambad",code:"sambad",editions:[{s:"Odisha",c:"Bhubaneswar"},{s:"Odisha",c:"Cuttack"},{s:"Odisha",c:"Rourkela"},{s:"Odisha",c:"Berhampur"},{s:"Odisha",c:"Sambalpur"}]},
+{name:"Samaja",code:"samaja",editions:[{s:"Odisha",c:"Cuttack"},{s:"Odisha",c:"Bhubaneswar"},{s:"Odisha",c:"Rourkela"},{s:"Odisha",c:"Berhampur"}]},
+{name:"Dharitri",code:"dharitri",editions:[{s:"Odisha",c:"Bhubaneswar"},{s:"Odisha",c:"Cuttack"},{s:"Odisha",c:"Rourkela"}]},
+{name:"Pragativadi",code:"pragativadi",editions:[{s:"Odisha",c:"Bhubaneswar"},{s:"Odisha",c:"Cuttack"}]},
+{name:"Odisha Bhaskar",code:"odishabhaskar",editions:[{s:"Odisha",c:"Bhubaneswar"},{s:"Odisha",c:"Cuttack"}]}
+],
+"Urdu":[
+{name:"Inquilab",code:"inquilab",editions:[{s:"Maharashtra",c:"Mumbai"},{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"}]},
+{name:"Siasat",code:"siasat",editions:[{s:"Telangana",c:"Hyderabad"},{s:"Karnataka",c:"Bangalore"}]},
+{name:"Rashtriya Sahara Urdu",code:"sahara-urdu",editions:[{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"},{s:"Bihar",c:"Patna"}]},
+{name:"Qaumi Tanzeem",code:"tanzeem",editions:[{s:"Bihar",c:"Patna"},{s:"Jharkhand",c:"Ranchi"}]},
+{name:"Hindustan Express",code:"hindustan-express",editions:[{s:"Delhi",c:"Delhi"},{s:"Uttar Pradesh",c:"Lucknow"}]},
+{name:"Munsif",code:"munsif",editions:[{s:"Telangana",c:"Hyderabad"}]}
+],
+"Assamese":[
+{name:"Asomiya Pratidin",code:"pratidin-assam",editions:[{s:"Assam",c:"Guwahati"},{s:"Assam",c:"Dibrugarh"},{s:"Assam",c:"Silchar"}]},
+{name:"Dainik Janambhumi",code:"janambhumi",editions:[{s:"Assam",c:"Guwahati"},{s:"Assam",c:"Jorhat"}]},
+{name:"Amar Asom",code:"amarasom",editions:[{s:"Assam",c:"Guwahati"},{s:"Assam",c:"Dibrugarh"}]},
+{name:"Niyomiya Barta",code:"niyomiya",editions:[{s:"Assam",c:"Guwahati"}]},
+{name:"Dainik Agradoot",code:"agradoot",editions:[{s:"Assam",c:"Guwahati"}]}
+]
+};
+function getLink(paper,city,date){
+  let d=new Date(date+'T00:00:00'); let months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  let f1=d.getDate()+'-'+months[d.getMonth()]+'-'+d.getFullYear();
+  let f2=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+  let citySlug=city.toLowerCase().replace(' ','-');
+  if(paper.code==='jagran') return `https://www.jagran.com/epaper/${citySlug==='delhi'?'delhi':citySlug}/${f1}`;
+  if(paper.code==='hindustan') return `https://epaper.livehindustan.com/${citySlug}/${f2}`;
+  if(paper.code==='amarujala') return `https://www.amarujala.com/epaper/${citySlug}`;
+  if(paper.code==='bhaskar') return `https://www.bhaskar.com/epaper/${citySlug}`;
+  if(paper.code==='prabhat') return `https://epaper.prabhatkhabar.com/${citySlug}`;
+  if(paper.code==='toi') return `https://epaper.timesgroup.com/TOI`;
+  if(paper.code==='hindu') return `https://epaper.thehindu.com`;
+  if(paper.code==='ht') return `https://epaper.hindustantimes.com`;
+  if(paper.code==='abp') return `https://epaper.anandabazar.com`;
+  if(paper.code==='lokmat') return `https://epaper.lokmat.com`;
+  if(paper.code==='manorama') return `https://epaper.manoramaonline.com`;
+  return `https://www.google.com/search?q=${encodeURIComponent(paper.name+' '+city+' epaper '+date)}`;
+}
+let selDate=new Date().toISOString().slice(0,10), selLang="Hindi", selPaper=null;
+let dateInput=document.getElementById('dateInput'); dateInput.value=selDate; dateInput.max=selDate;
+dateInput.onchange=e=>{selDate=e.target.value; updateDate(); renderPapers(); if(selPaper) renderEditions();}
+function updateDate(){let d=new Date(selDate+'T00:00:00'); document.getElementById('dateText').innerText="Selected: "+d.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function renderQuick(){let b=document.getElementById('quickDates'); b.innerHTML=''; for(let i=0;i<7;i++){let d=new Date(); d.setDate(d.getDate()-i); let v=d.toISOString().slice(0,10); let btn=document.createElement('button'); btn.innerText=i===0?'Aaj':d.toLocaleDateString('hi-IN',{day:'numeric',month:'short',weekday:'short'}); if(v===selDate) btn.classList.add('active'); btn.onclick=()=>{selDate=v; dateInput.value=v; updateDate(); renderQuick(); renderPapers();}; b.appendChild(btn);}}
+function renderLangs(){let g=document.getElementById('langGrid'); g.innerHTML=''; Object.keys(DATA).forEach(l=>{let btn=document.createElement('button'); btn.innerText=l+" ("+DATA[l].length+")"; if(l===selLang) btn.classList.add('active'); btn.onclick=()=>{selLang=l; document.getElementById('step4').classList.add('hidden'); document.getElementById('step3').classList.remove('hidden'); document.getElementById('p4').classList.remove('active'); renderLangs(); renderPapers();}; g.appendChild(btn);});}
+function renderPapers(){document.getElementById('langTitle').innerText=selLang; let q=document.getElementById('paperSearch').value.toLowerCase(); let grid=document.getElementById('paperGrid'); grid.innerHTML=''; let list=DATA[selLang].filter(p=>p.name.toLowerCase().includes(q)); document.getElementById('paperCount').innerText=list.length+" Paper"; list.forEach(p=>{let div=document.createElement('div'); div.className='paper-card'; div.innerHTML=`<b>📰 ${p.name}</b><small>${p.editions.length} Editions • ${[...new Set(p.editions.map(e=>e.s))].join(', ')}</small><div class="go">Sabhi State / District Dekho →</div>`; div.onclick=()=>{selPaper=p; document.getElementById('step3').classList.add('hidden'); document.getElementById('step4').classList.remove('hidden'); document.getElementById('p4').classList.add('active'); renderEditions(); window.scrollTo({top:0,behavior:'smooth'});}; grid.appendChild(div);});}
+function renderEditions(){document.getElementById('paperTitle').innerText=selPaper.name; document.getElementById('editionInfo').innerText=`Date: ${selDate} • Language: ${selLang} • Total: ${selPaper.editions.length} Editions`; let q=document.getElementById('editionSearch').value.toLowerCase(); let list=document.getElementById('editionList'); list.innerHTML=''; let grouped={}; selPaper.editions.filter(e=>(e.c+' '+e.s).toLowerCase().includes(q)).forEach(e=>{if(!grouped[e.s]) grouped[e.s]=[]; grouped[e.s].push(e);}); Object.keys(grouped).forEach(st=>{let h=document.createElement('div'); h.className='state-head'; h.innerText=`📍 ${st} - ${grouped[st].length} Editions`; list.appendChild(h); grouped[st].forEach(e=>{let link=getLink(selPaper,e.c,selDate); let row=document.createElement('div'); row.className='row'; row.innerHTML=`<div><b>${selPaper.name} - ${e.c}</b><br><small>${e.s} • ${selDate}</small></div><div><button class="btn btn-red" onclick="window.open('${link}','_blank')">📖 Read Now</button></div>`; list.appendChild(row);});});}
+document.getElementById('paperSearch').addEventListener('input',renderPapers); document.getElementById('editionSearch').addEventListener('input',renderEditions); document.getElementById('backBtn').onclick=()=>{document.getElementById('step4').classList.add('hidden'); document.getElementById('step3').classList.remove('hidden');};
+updateDate(); renderQuick(); renderLangs(); renderPapers();
+</script>
+</body>
+</html>
